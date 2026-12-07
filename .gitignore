@@ -1,0 +1,25 @@
+# .NET build output
+bin/
+obj/
+*.user
+
+# Test / coverage artifacts
+[Tt]est[Rr]esults/
+coverage/
+*.trx
+
+# Node / frontend
+node_modules/
+dist/
+frontend/.vite/
+npm-debug.log*
+
+# Environment files
+.env
+.env.local
+
+# Editor / OS
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
