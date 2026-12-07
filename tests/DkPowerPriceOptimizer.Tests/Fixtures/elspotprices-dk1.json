@@ -1,0 +1,49 @@
+{
+  "total": 6,
+  "filters": "{\"PriceArea\":[\"DK1\"]}",
+  "dataset": "Elspotprices",
+  "records": [
+    {
+      "HourUTC": "2024-01-15T05:00:00",
+      "HourDK": "2024-01-15T06:00:00",
+      "PriceArea": "DK1",
+      "SpotPriceDKK": 812.340000,
+      "SpotPriceEUR": 108.910000
+    },
+    {
+      "HourUTC": "2024-01-15T04:00:00",
+      "HourDK": "2024-01-15T05:00:00",
+      "PriceArea": "DK1",
+      "SpotPriceDKK": 645.120000,
+      "SpotPriceEUR": 86.530000
+    },
+    {
+      "HourUTC": "2024-01-15T03:00:00",
+      "HourDK": "2024-01-15T04:00:00",
+      "PriceArea": "DK1",
+      "SpotPriceDKK": 402.500000,
+      "SpotPriceEUR": 53.980000
+    },
+    {
+      "HourUTC": "2024-01-15T02:00:00",
+      "HourDK": "2024-01-15T03:00:00",
+      "PriceArea": "DK1",
+      "SpotPriceDKK": 298.750000,
+      "SpotPriceEUR": 40.070000
+    },
+    {
+      "HourUTC": "2024-01-15T01:00:00",
+      "HourDK": "2024-01-15T02:00:00",
+      "PriceArea": "DK1",
+      "SpotPriceDKK": 251.600000,
+      "SpotPriceEUR": 33.740000
+    },
+    {
+      "HourUTC": "2024-01-15T00:00:00",
+      "HourDK": "2024-01-15T01:00:00",
+      "PriceArea": "DK1",
+      "SpotPriceDKK": 365.900000,
+      "SpotPriceEUR": 49.080000
+    }
+  ]
+}
