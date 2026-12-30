@@ -1,11 +1,12 @@
 using System.Text.Json.Serialization;
+using DkPowerPriceOptimizer.Api.Controllers;
 using DkPowerPriceOptimizer.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 const string FrontendCorsPolicy = "frontend";
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options => options.Filters.Add<PricesUnavailableFilter>())
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
