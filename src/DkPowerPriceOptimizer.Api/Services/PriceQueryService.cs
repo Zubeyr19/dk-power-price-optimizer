@@ -18,7 +18,6 @@ public sealed class PriceQueryService : IPriceQueryService
     private readonly IPriceSource _priceSource;
     private readonly IPriceCalculator _calculator;
     private readonly TimeProvider _timeProvider;
-    private readonly TimeZoneInfo _danishTimeZone;
 
     public PriceQueryService(
         IPriceSource priceSource,
@@ -28,7 +27,6 @@ public sealed class PriceQueryService : IPriceQueryService
         _priceSource = priceSource;
         _calculator = calculator;
         _timeProvider = timeProvider;
-        _danishTimeZone = ResolveDanishTimeZone();
     }
 
     public async Task<IReadOnlyList<HourlyPrice>> GetTodayAsync(
@@ -57,33 +55,10 @@ public sealed class PriceQueryService : IPriceQueryService
     private (DateTime StartUtc, DateTime EndUtc) TodayWindowUtc()
     {
         var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
-        var nowDk = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, _danishTimeZone);
-        var startOfDayDk = DateTime.SpecifyKind(nowDk.Date, DateTimeKind.Unspecified);
-        var endOfDayDk = startOfDayDk.AddDays(1);
+        var startOfDayDk = DanishTime.FromUtc(nowUtc).Date;
 
-        var startUtc = TimeZoneInfo.ConvertTimeToUtc(startOfDayDk, _danishTimeZone);
-        var endUtc = TimeZoneInfo.ConvertTimeToUtc(endOfDayDk, _danishTimeZone);
+        var startUtc = DanishTime.ToUtc(startOfDayDk);
+        var endUtc = DanishTime.ToUtc(startOfDayDk.AddDays(1));
         return (startUtc, endUtc);
-    }
-
-    private static TimeZoneInfo ResolveDanishTimeZone()
-    {
-        foreach (var id in new[] { "Europe/Copenhagen", "Central European Standard Time" })
-        {
-            try
-            {
-                return TimeZoneInfo.FindSystemTimeZoneById(id);
-            }
-            catch (TimeZoneNotFoundException)
-            {
-                // Try the next identifier.
-            }
-            catch (InvalidTimeZoneException)
-            {
-                // Try the next identifier.
-            }
-        }
-
-        return TimeZoneInfo.Utc;
     }
 }
