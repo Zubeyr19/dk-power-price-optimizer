@@ -9,8 +9,9 @@ No API key is required: the Energi Data Service datasets are free and open.
 
 ## What it does
 
-- Fetches today's hourly spot prices for a price area (DK1 = western Denmark,
-  DK2 = eastern Denmark).
+- Fetches the day-ahead spot prices for a price area (DK1 = western Denmark,
+  DK2 = eastern Denmark). The market uses 15-minute periods, which are averaged
+  into hourly prices.
 - Converts the raw prices (DKK per MWh) into the consumer unit DKK per kWh.
 - Highlights the cheapest upcoming hours and tells you whether to start a load
   now or wait for a cheaper window, including the potential saving.
@@ -24,15 +25,21 @@ No API key is required: the Energi Data Service datasets are free and open.
 | Backend  | C# / ASP.NET Core 8 Web API, typed `HttpClient`        |
 | Tests    | xUnit                                                  |
 | Frontend | Vue 3 + Vite                                           |
-| Data     | Energi Data Service "Elspotprices" dataset (no auth)   |
+| Data     | Energi Data Service "DayAheadPrices" dataset (no auth) |
 
 ### Backend design
 
-- `IPriceSource` abstracts the price feed. The production implementation
-  `EnergiDataServicePriceSource` is a typed `HttpClient` that fetches and parses
-  the dataset; tests inject a fake and never touch the network.
-- `ElspotpricesParser` is pure parsing logic (JSON -> normalised hourly prices),
-  including the MWh-to-kWh conversion and skipping records with no DKK price.
+- `EnergiDataServicePriceFeed` is a typed `HttpClient` that fetches and parses
+  the dataset, converting the query bounds to Danish local time as the API
+  expects.
+- `CachingPriceSource` keeps the result in memory for 10 minutes. The API rejects
+  frequent requests with HTTP 429, so one upstream call covers both price areas
+  for today and tomorrow. If a refresh fails, the previous prices are served.
+- `IPriceSource` and `IPriceFeed` are the seams; tests inject fakes and never
+  touch the network.
+- `DayAheadPricesParser` is pure parsing logic (JSON -> normalised hourly prices):
+  averaging the 15-minute prices, the MWh-to-kWh conversion and skipping records
+  with no DKK price.
 - `PriceCalculator` is pure analysis logic: it selects the cheapest upcoming
   hours and produces the run-now-vs-wait recommendation.
 - `PriceQueryService` wires the source and calculator together and owns the
@@ -56,10 +63,10 @@ Example `cheapest` response (trimmed):
 {
   "priceArea": "DK1",
   "cheapestHours": [
-    { "hourDk": "2024-01-15T03:00:00", "priceDkkPerKwh": 0.2516 }
+    { "hourDk": "2026-01-15T03:00:00", "priceDkkPerKwh": 0.2516 }
   ],
-  "currentHour": { "hourDk": "2024-01-15T06:00:00", "priceDkkPerKwh": 0.8123 },
-  "bestHour": { "hourDk": "2024-01-15T03:00:00", "priceDkkPerKwh": 0.2516 },
+  "currentHour": { "hourDk": "2026-01-15T06:00:00", "priceDkkPerKwh": 0.8123 },
+  "bestHour": { "hourDk": "2026-01-15T03:00:00", "priceDkkPerKwh": 0.2516 },
   "recommendation": "Wait",
   "explanation": "Waiting for 03:00 at 0.252 DKK/kWh saves ...",
   "potentialSavingDkkPerKwh": 0.5607
@@ -106,9 +113,10 @@ npm run build
 dotnet test
 ```
 
-The test suite covers the JSON parsing (including the MWh-to-kWh conversion and
-null handling), the cheapest-hours and recommendation logic, the request-URL
-construction, and the query service against a fake price source.
+The test suite covers the JSON parsing (hourly averaging, unit conversion, null
+handling and the repeated hour when daylight saving time ends), the cheapest-hours
+and recommendation logic, the request-URL construction, the cache, and the query
+service against a fake price source.
 
 ## Docker
 
@@ -129,7 +137,7 @@ docker compose up --build
 ├── src/DkPowerPriceOptimizer.Api      # ASP.NET Core Web API
 │   ├── Controllers                    # REST endpoints
 │   ├── Models                         # DTOs and domain models
-│   └── Services                       # price source, parser, calculator
+│   └── Services                       # price feed, cache, parser, calculator
 ├── tests/DkPowerPriceOptimizer.Tests  # xUnit tests + fixtures + fakes
 └── frontend                           # Vue 3 + Vite app
 ```
