@@ -13,12 +13,15 @@ builder.Services.AddSingleton<IPriceCalculator, PriceCalculator>();
 builder.Services.AddScoped<IPriceQueryService, PriceQueryService>();
 
 // Typed HttpClient for the public Energi Data Service API (no key required).
-builder.Services.AddHttpClient<IPriceSource, EnergiDataServicePriceSource>(client =>
+builder.Services.AddHttpClient<IPriceFeed, EnergiDataServicePriceFeed>(client =>
 {
     client.BaseAddress = new Uri("https://api.energidataservice.dk/");
     client.Timeout = TimeSpan.FromSeconds(15);
     client.DefaultRequestHeaders.Add("Accept", "application/json");
 });
+
+builder.Services.AddSingleton<Func<IPriceFeed>>(services => services.GetRequiredService<IPriceFeed>);
+builder.Services.AddSingleton<IPriceSource, CachingPriceSource>();
 
 builder.Services.AddCors(options =>
 {

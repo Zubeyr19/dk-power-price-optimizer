@@ -86,7 +86,7 @@ onMounted(load)
     <p v-else-if="!loading && !error" class="empty">No price data available for today yet.</p>
 
     <footer class="app__footer">
-      Data: Energi Data Service (Elspotprices). Prices converted from DKK/MWh to DKK/kWh.
+      Data: Energi Data Service (DayAheadPrices). Hourly averages of 15-minute prices, converted from DKK/MWh to DKK/kWh.
     </footer>
   </main>
 </template>

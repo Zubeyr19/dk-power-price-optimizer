@@ -1,0 +1,48 @@
+{
+  "total": 6,
+  "dataset": "DayAheadPrices",
+  "records": [
+    {
+      "TimeUTC": "2026-01-15T02:00:00",
+      "TimeDK": "2026-01-15T03:00:00",
+      "PriceArea": "DK2",
+      "DayAheadPriceEUR": null,
+      "DayAheadPriceDKK": null
+    },
+    {
+      "TimeUTC": "2026-01-15T02:15:00",
+      "TimeDK": "2026-01-15T03:15:00",
+      "PriceArea": "DK2",
+      "DayAheadPriceEUR": null,
+      "DayAheadPriceDKK": null
+    },
+    {
+      "TimeUTC": "2026-01-15T01:00:00",
+      "TimeDK": "2026-01-15T02:00:00",
+      "PriceArea": "DK2",
+      "DayAheadPriceEUR": 67.024129,
+      "DayAheadPriceDKK": 500
+    },
+    {
+      "TimeUTC": "2026-01-15T01:15:00",
+      "TimeDK": "2026-01-15T02:15:00",
+      "PriceArea": "DK2",
+      "DayAheadPriceEUR": null,
+      "DayAheadPriceDKK": null
+    },
+    {
+      "TimeUTC": "2026-01-15T01:30:00",
+      "TimeDK": "2026-01-15T02:30:00",
+      "PriceArea": "DK2",
+      "DayAheadPriceEUR": 80.428954,
+      "DayAheadPriceDKK": 600
+    },
+    {
+      "TimeUTC": "2026-01-15T00:00:00",
+      "TimeDK": "2026-01-15T01:00:00",
+      "PriceArea": "DK2",
+      "DayAheadPriceEUR": 165.490617,
+      "DayAheadPriceDKK": 1234.56
+    }
+  ]
+}
